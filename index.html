@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Flashcards — Vocabulary Trainer</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --navy-dark: #142740;
+      --slate: #475569;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --border: #cbd5e1;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .accent-toggle {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .accent-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .container {
+      max-width: 760px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .progress-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .progress-bar-bg {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--navy);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .topics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .topic-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--slate);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .topic-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .topic-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .card-counter {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--slate);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    /* 3D Flip Card */
+    .scene {
+      perspective: 1200px;
+      width: 100%;
+      min-height: 360px;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 360px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      justify-content: flex-start;
+      gap: 14px;
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-topic {
+      background: #e0e7ff;
+      color: var(--navy);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-New { background: #e2e8f0; color: #334155; }
+    .status-Learning { background: var(--amber-bg); color: var(--amber); }
+    .status-Mastered { background: var(--green-bg); color: var(--green); }
+
+    .front-center {
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .word-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+    }
+
+    .transcription-text {
+      font-size: 1.05rem;
+      color: var(--slate);
+      margin-bottom: 18px;
+    }
+
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .audio-btn:hover {
+      background: var(--navy-dark);
+    }
+
+    .flip-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    .back-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .back-word {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field-block {
+      background: #f8fafc;
+      border-left: 4px solid var(--navy);
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--slate);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .field-value {
+      font-size: 0.96rem;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .lang-grid {
+        grid-template-columns: 1fr;
+      }
+      .word-title {
+        font-size: 2rem;
+      }
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .act-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .act-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-dont-know {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #fca5a5;
+    }
+
+    .btn-hard {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: #fcd34d;
+    }
+
+    .btn-know {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: #86efac;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      background: #f8fafc;
+      border-color: var(--navy);
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .empty-state h2 {
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      color: var(--slate);
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IELTS Flashcards</h1>
+    <div class="header-controls">
+      <button class="accent-toggle" id="accentBtn" onclick="toggleAccent()">Accent: UK (en-GB)</button>
+      <button class="btn-reset" onclick="resetProgress()">Reset Progress</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="progress-card">
+      <div class="progress-top">
+        <span id="progressText">Mastered: 0 / 30 words</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="topics-bar" id="topicsBar"></div>
+
+    <div class="card-counter" id="cardCounter">Card 1 of 30</div>
+
+    <div id="flashcardArea"></div>
+
+    <div class="actions-row" id="actionsRow">
+      <button class="act-btn btn-dont-know" onclick="rateCard('New')">Don't Know</button>
+      <button class="act-btn btn-hard" onclick="rateCard('Learning')">Learning</button>
+      <button class="act-btn btn-know" onclick="rateCard('Mastered')">Know (Mastered)</button>
+    </div>
+
+    <div class="nav-row" id="navRow">
+      <button class="nav-btn" onclick="prevCard()">← Previous</button>
+      <button class="nav-btn" onclick="flipCard()">Flip Card</button>
+      <button class="nav-btn" onclick="nextCard()">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_CARDS = [
+  {
+    "id": 1,
+    "topic": "Environment",
+    "word": "mitigate",
+    "transcription_pos": "verb /ˈmɪt.ɪ.ɡeɪt/",
+    "definition": "to make something less harmful, unpleasant, or bad",
+    "russian": "смягчать, уменьшать",
+    "tajik": "сабук кардан, кам кардан",
+    "example": "Planting urban forests can significantly mitigate the effects of air pollution.",
+    "status": "New"
+  },
+  {
+    "id": 2,
+    "topic": "Environment",
+    "word": "sustainable",
+    "transcription_pos": "adj. /səˈsteɪ.nə.bəl/",
+    "definition": "causing little or no damage to the environment and able to continue for a long time",
+    "russian": "устойчивый, экологичный",
+    "tajik": "устувор, пойдор",
+    "example": "Governments must invest in sustainable energy sources to reduce carbon emissions.",
+    "status": "New"
+  },
+  {
+    "id": 3,
+    "topic": "Environment",
+    "word": "depletion",
+    "transcription_pos": "noun /dɪˈpliː.ʃən/",
+    "definition": "a reduction in the amount or supply of something",
+    "russian": "истощение, исчерпание",
+    "tajik": "камшавӣ, тамомшавӣ",
+    "example": "Overfishing has led to the rapid depletion of marine biodiversity.",
+    "status": "New"
+  },
+  {
+    "id": 4,
+    "topic": "Environment",
+    "word": "exacerbate",
+    "transcription_pos": "verb /ɪɡˈzæs.ə.beɪt/",
+    "definition": "to make a problem, bad situation, or negative feeling worse",
+    "russian": "усугублять, обострять",
+    "tajik": "вазнинтар кардан, шиддат бахшидан",
+    "example": "Rapid urbanization continues to exacerbate traffic congestion and smog in major cities.",
+    "status": "New"
+  },
+  {
+    "id": 5,
+    "topic": "Environment",
+    "word": "conservation",
+    "transcription_pos": "noun /ˌkɒn.səˈveɪ.ʃən/",
+    "definition": "the protection of plants, animals, and natural areas",
+    "russian": "охрана природы, сохранение",
+    "tajik": "ҳифзи табиат, нигоҳдорӣ",
+    "example": "Wildlife conservation programs are essential for saving endangered species from extinction.",
+    "status": "New"
+  },
+  {
+    "id": 6,
+    "topic": "Education",
+    "word": "curriculum",
+    "transcription_pos": "noun /kəˈrɪk.jə.ləm/",
+    "definition": "the subjects studied in a school, college, or university",
+    "russian": "учебная программа",
+    "tajik": "барномаи таълимӣ",
+    "example": "Coding and digital literacy should be integrated into the modern school curriculum.",
+    "status": "New"
+  },
+  {
+    "id": 7,
+    "topic": "Education",
+    "word": "foster",
+    "transcription_pos": "verb /ˈfɒs.tər/",
+    "definition": "to encourage the development or growth of ideas or feelings",
+    "russian": "способствовать развитию, поощрять",
+    "tajik": "рушд додан, ташвиқ кардан",
+    "example": "Interactive teaching methods help foster critical thinking among secondary students.",
+    "status": "New"
+  },
+  {
+    "id": 8,
+    "topic": "Education",
+    "word": "proficiency",
+    "transcription_pos": "noun /prəˈfɪʃ.ən.si/",
+    "definition": "a high degree of skill or expertise in a subject or language",
+    "russian": "высокий уровень владения",
+    "tajik": "маҳорат, сатҳи баланди дониш",
+    "example": "Achieving proficiency in a foreign language opens up international career opportunities.",
+    "status": "New"
+  },
+  {
+    "id": 9,
+    "topic": "Education",
+    "word": "pedagogical",
+    "transcription_pos": "adj. /ˌped.əˈɡɒdʒ.ɪ.kəl/",
+    "definition": "relating to teaching methods and the theory of education",
+    "russian": "педагогический",
+    "tajik": "педагогӣ, таълимӣ",
+    "example": "Project-based learning is widely recognized as an effective pedagogical approach.",
+    "status": "New"
+  },
+  {
+    "id": 10,
+    "topic": "Education",
+    "word": "holistic",
+    "transcription_pos": "adj. /həˈlɪs.tɪk/",
+    "definition": "dealing with or treating the whole of something rather than just a part",
+    "russian": "целостный, всесторонний",
+    "tajik": "ҳамаҷониба, куллӣ",
+    "example": "A holistic education focuses on emotional and social growth alongside academic success.",
+    "status": "New"
+  },
+  {
+    "id": 11,
+    "topic": "Technology",
+    "word": "ubiquitous",
+    "transcription_pos": "adj. /juːˈbɪk.wɪ.təs/",
+    "definition": "seeming to be everywhere or in several places at the same time",
+    "russian": "повсеместный, вездесущий",
+    "tajik": "ҳамаҷоя, дар ҳама ҷо мавҷуд",
+    "example": "Smartphones have become ubiquitous in modern daily life and workplace communication.",
+    "status": "New"
+  },
+  {
+    "id": 12,
+    "topic": "Technology",
+    "word": "obsolete",
+    "transcription_pos": "adj. /ˌɒb.səˈliːt/",
+    "definition": "no longer used or needed because something newer exists",
+    "russian": "устаревший, вышедший из употребления",
+    "tajik": "кӯҳнашуда, аз истифода баромада",
+    "example": "Rapid advancements in AI have rendered many traditional administrative tasks obsolete.",
+    "status": "New"
+  },
+  {
+    "id": 13,
+    "topic": "Technology",
+    "word": "automation",
+    "transcription_pos": "noun /ˌɔː.təˈmeɪ.ʃən/",
+    "definition": "the use of machines and computers to do work that was previously done by people",
+    "russian": "автоматизация",
+    "tajik": "автоматикунонӣ",
+    "example": "Automation in manufacturing increases efficiency but requires workers to learn new skills.",
+    "status": "New"
+  },
+  {
+    "id": 14,
+    "topic": "Technology",
+    "word": "breakthrough",
+    "transcription_pos": "noun /ˈbreɪk.θruː/",
+    "definition": "an important discovery or event that helps improve a situation or answer a problem",
+    "russian": "прорыв, крупное достижение",
+    "tajik": "дастоварди бузург, пешрафти ҷиддӣ",
+    "example": "Recent breakthroughs in renewable battery storage could transform the energy sector.",
+    "status": "New"
+  },
+  {
+    "id": 15,
+    "topic": "Technology",
+    "word": "cybercrime",
+    "transcription_pos": "noun /ˈsaɪ.bə.kraɪm/",
+    "definition": "criminal activities carried out by means of computers or the internet",
+    "russian": "киберпреступность",
+    "tajik": "ҷиноятҳои киберӣ",
+    "example": "Stronger data encryption laws are necessary to protect citizens from rising cybercrime.",
+    "status": "New"
+  },
+  {
+    "id": 16,
+    "topic": "Health",
+    "word": "sedentary",
+    "transcription_pos": "adj. /ˈsed.ən.tər.i/",
+    "definition": "involving little exercise or physical activity",
+    "russian": "малоподвижный, сидячий",
+    "tajik": "камҳаракат",
+    "example": "A sedentary lifestyle combined with poor diet significantly increases the risk of heart disease.",
+    "status": "New"
+  },
+  {
+    "id": 17,
+    "topic": "Health",
+    "word": "detrimental",
+    "transcription_pos": "adj. /ˌdet.rɪˈmen.təl/",
+    "definition": "causing harm or damage",
+    "russian": "вредный, пагубный",
+    "tajik": "зараровар, зиёновар",
+    "example": "Excessive screen time before bed can have a detrimental impact on sleep quality.",
+    "status": "New"
+  },
+  {
+    "id": 18,
+    "topic": "Health",
+    "word": "longevity",
+    "transcription_pos": "noun /lɒnˈdʒev.ə.ti/",
+    "definition": "living for a long time; long life",
+    "russian": "долголетие",
+    "tajik": "дарозумрӣ",
+    "example": "Regular physical exercise and balanced nutrition are closely linked to human longevity.",
+    "status": "New"
+  },
+  {
+    "id": 19,
+    "topic": "Health",
+    "word": "preventive",
+    "transcription_pos": "adj. /prɪˈven.tɪv/",
+    "definition": "intended to stop something before it happens",
+    "russian": "профилактический",
+    "tajik": "пешгирикунанда",
+    "example": "Investing in preventive healthcare reduces long-term hospital costs for governments.",
+    "status": "New"
+  },
+  {
+    "id": 20,
+    "topic": "Health",
+    "word": "well-being",
+    "transcription_pos": "noun /ˌwelˈbiː.ɪŋ/",
+    "definition": "the state of feeling healthy and happy",
+    "russian": "благополучие, хорошее самочувствие",
+    "tajik": "некӯаҳволӣ, саломатӣ",
+    "example": "Employers are increasingly introducing flexible hours to support staff mental well-being.",
+    "status": "New"
+  },
+  {
+    "id": 21,
+    "topic": "Society",
+    "word": "disparity",
+    "transcription_pos": "noun /dɪˈspær.ə.ti/",
+    "definition": "a lack of equality or similarity, especially in a way that is not fair",
+    "russian": "неравенство, разрыв",
+    "tajik": "нобаробарӣ, тафовут",
+    "example": "There is still a wide economic disparity between urban centers and rural communities.",
+    "status": "New"
+  },
+  {
+    "id": 22,
+    "topic": "Society",
+    "word": "demographic",
+    "transcription_pos": "noun /ˌdem.əˈɡræf.ɪk/",
+    "definition": "a particular sector of a population",
+    "russian": "демографическая группа",
+    "tajik": "гурӯҳи демографӣ",
+    "example": "Aging populations represent a major demographic shift in many developed nations.",
+    "status": "New"
+  },
+  {
+    "id": 23,
+    "topic": "Society",
+    "word": "infrastructure",
+    "transcription_pos": "noun /ˈɪn.frəˌstrʌk.tʃər/",
+    "definition": "the basic systems and services, such as transport and power, that a country needs",
+    "russian": "инфраструктура",
+    "tajik": "инфрасохтор",
+    "example": "Upgrading public transport infrastructure is vital for reducing reliance on private cars.",
+    "status": "New"
+  },
+  {
+    "id": 24,
+    "topic": "Society",
+    "word": "assimilate",
+    "transcription_pos": "verb /əˈsɪm.ɪ.leɪt/",
+    "definition": "to become part of a group, country, or society, or to make someone become part",
+    "russian": "ассимилироваться, усваивать",
+    "tajik": "мутобиқ шудан, ҳазм кардан",
+    "example": "Language classes help newcomers assimilate more smoothly into their host communities.",
+    "status": "New"
+  },
+  {
+    "id": 25,
+    "topic": "Society",
+    "word": "cohesion",
+    "transcription_pos": "noun /kəʊˈhiː.ʒən/",
+    "definition": "the situation when the members of a group or society are united",
+    "russian": "сплочённость",
+    "tajik": "муттаҳидӣ, ҳамбастагӣ",
+    "example": "Community sports and cultural festivals play a key role in strengthening social cohesion.",
+    "status": "New"
+  },
+  {
+    "id": 26,
+    "topic": "Academic Verbs",
+    "word": "advocate",
+    "transcription_pos": "verb /ˈæd.və.keɪt/",
+    "definition": "to publicly support or suggest an idea, development, or way of doing something",
+    "russian": "выступать за, поддерживать",
+    "tajik": "ҷонибдорӣ кардан, тарғиб кардан",
+    "example": "Many educators advocate for smaller class sizes to ensure personalized attention.",
+    "status": "New"
+  },
+  {
+    "id": 27,
+    "topic": "Academic Verbs",
+    "word": "alleviate",
+    "transcription_pos": "verb /əˈliː.vi.eɪt/",
+    "definition": "to make something bad such as pain or problems less severe",
+    "russian": "облегчать, смягчать",
+    "tajik": "сабук кардан, коҳиш додан",
+    "example": "Subsidized public housing can help alleviate poverty in densely populated cities.",
+    "status": "New"
+  },
+  {
+    "id": 28,
+    "topic": "Academic Verbs",
+    "word": "scrutinize",
+    "transcription_pos": "verb /ˈskruː.tɪ.naɪz/",
+    "definition": "to examine something very carefully in order to discover information",
+    "russian": "тщательно изучать, проверять",
+    "tajik": "бодиққат санҷидан",
+    "example": "Consumers should scrutinize online news sources before sharing unverified claims.",
+    "status": "New"
+  },
+  {
+    "id": 29,
+    "topic": "Academic Verbs",
+    "word": "curtail",
+    "transcription_pos": "verb /kɜːˈteɪl/",
+    "definition": "to reduce or limit something",
+    "russian": "сокращать, ограничивать",
+    "tajik": "маҳдуд кардан, кам кардан",
+    "example": "Strict regulations were introduced to curtail industrial waste dumping in rivers.",
+    "status": "New"
+  },
+  {
+    "id": 30,
+    "topic": "Academic Verbs",
+    "word": "proliferate",
+    "transcription_pos": "verb /prəˈlɪf.ər.eɪt/",
+    "definition": "to increase a lot and suddenly in number",
+    "russian": "быстро расти, распространяться",
+    "tajik": "босуръат зиёд шудан",
+    "example": "Online learning platforms have continued to proliferate over the past decade.",
+    "status": "New"
+  }
+];
+    const STORAGE_KEY = "ielts_flashcards_status_v1";
+
+    let statuses = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let cards = INITIAL_CARDS.map(c => ({
+      ...c,
+      status: statuses[c.id] || c.status || "New"
+    }));
+
+    let selectedTopic = "All";
+    let currentIndex = 0;
+    let isFlipped = false;
+    let useUK = true;
+
+    const topics = ["All", ...Array.from(new Set(cards.map(c => c.topic)))];
+
+    function saveStatuses() {
+      const map = {};
+      cards.forEach(c => { map[c.id] = c.status; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getFilteredCards() {
+      if (selectedTopic === "All") return cards;
+      return cards.filter(c => c.topic === selectedTopic);
+    }
+
+    function renderTopics() {
+      const bar = document.getElementById("topicsBar");
+      bar.innerHTML = "";
+      topics.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "topic-btn" + (t === selectedTopic ? " active" : "");
+        btn.textContent = t;
+        btn.onclick = () => {
+          selectedTopic = t;
+          currentIndex = 0;
+          isFlipped = false;
+          renderTopics();
+          renderCard();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const masteredCount = cards.filter(c => c.status === "Mastered").length;
+      const total = cards.length;
+      const pct = total ? Math.round((masteredCount / total) * 100) : 0;
+      document.getElementById("progressText").textContent = `Mastered: ${masteredCount} / ${total} words`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderCard() {
+      updateProgress();
+      const list = getFilteredCards();
+      const area = document.getElementById("flashcardArea");
+      const counter = document.getElementById("cardCounter");
+
+      if (!list.length) {
+        counter.textContent = "0 cards";
+        area.innerHTML = `<div class="empty-state"><h2>No cards in this topic</h2><p>Select another topic to continue studying.</p></div>`;
+        return;
+      }
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = list.length - 1;
+
+      const card = list[currentIndex];
+      counter.textContent = `Card ${currentIndex + 1} of ${list.length} (${selectedTopic})`;
+
+      area.innerHTML = `
+        <div class="scene" onclick="flipCard()">
+          <div class="card ${isFlipped ? "is-flipped" : ""}" id="cardElement">
+            <div class="card-face card-front">
+              <div class="card-top-row">
+                <span class="badge-topic">${escapeHtml(card.topic)}</span>
+                <span class="badge-status status-${escapeHtml(card.status)}">${escapeHtml(card.status)}</span>
+              </div>
+              <div class="front-center">
+                <div class="word-title">${escapeHtml(card.word)}</div>
+                <div class="transcription-text">${escapeHtml(card.transcription_pos)}</div>
+                <button class="audio-btn" onclick="event.stopPropagation(); speakText('${escapeJs(card.word)}')">
+                  🔊 Pronounce (${useUK ? "UK" : "US"})
+                </button>
+              </div>
+              <div class="flip-hint">Click card to see definition, translations & IELTS example</div>
+            </div>
+
+            <div class="card-face card-back">
+              <div class="back-header">
+                <span class="back-word">${escapeHtml(card.word)} — ${escapeHtml(card.transcription_pos)}</span>
+                <button class="audio-btn" style="padding: 6px 12px; font-size: 0.8rem;" onclick="event.stopPropagation(); speakText('${escapeJs(card.example)}')">
+                  🔊 Listen Example
+                </button>
+              </div>
+
+              <div class="field-block">
+                <div class="field-label">English Definition</div>
+                <div class="field-value">${escapeHtml(card.definition)}</div>
+              </div>
+
+              <div class="lang-grid">
+                <div class="field-block">
+                  <div class="field-label">Russian Translation</div>
+                  <div class="field-value">${escapeHtml(card.russian)}</div>
+                </div>
+                <div class="field-block">
+                  <div class="field-label">Tajik Translation</div>
+                  <div class="field-value">${escapeHtml(card.tajik)}</div>
+                </div>
+              </div>
+
+              <div class="field-block">
+                <div class="field-label">IELTS Example Sentence</div>
+                <div class="field-value"><em>"${escapeHtml(card.example)}"</em></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      const el = document.getElementById("cardElement");
+      if (el) el.classList.toggle("is-flipped", isFlipped);
+    }
+
+    function nextCard() {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      isFlipped = false;
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      isFlipped = false;
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderCard();
+    }
+
+    function rateCard(newStatus) {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const currentCard = list[currentIndex];
+      const target = cards.find(c => c.id === currentCard.id);
+      if (target) {
+        target.status = newStatus;
+        saveStatuses();
+      }
+      isFlipped = false;
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCard();
+    }
+
+    function resetProgress() {
+      cards.forEach(c => c.status = "New");
+      localStorage.removeItem(STORAGE_KEY);
+      currentIndex = 0;
+      isFlipped = false;
+      renderCard();
+    }
+
+    function toggleAccent() {
+      useUK = !useUK;
+      document.getElementById("accentBtn").textContent = useUK ? "Accent: UK (en-GB)" : "Accent: US (en-US)";
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = useUK ? "en-GB" : "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
+    renderTopics();
+    renderCard();
+  </script>
+</body>
+</html>
